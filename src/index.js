@@ -83,7 +83,7 @@ router.post(
 		} catch (error) {
 			return handleError(error);
 		}
-	}
+	},
 );
 
 router.delete(
@@ -142,7 +142,7 @@ router.delete(
 		} catch (error) {
 			return handleError(error);
 		}
-	}
+	},
 );
 
 // /v1/announcements/[platform]
@@ -227,7 +227,7 @@ router.post(
 		} catch (error) {
 			return handleError(error);
 		}
-	}
+	},
 );
 
 router.delete(
@@ -297,7 +297,7 @@ router.delete(
 		} catch (error) {
 			return handleError(error);
 		}
-	}
+	},
 );
 
 // /v1/changelog
@@ -815,7 +815,7 @@ router.get(`${apiVersion}/downloads/community-apps/:uuid`, async ({ env, req }) 
 						message: `The app with the '${uuid}' uuid does not exist.`,
 					},
 				}),
-				{ status: 404 }
+				{ status: 404 },
 			);
 		}
 
@@ -932,7 +932,7 @@ router.get(`${apiVersion}/ping`, () => {
 		JSON.stringify({
 			version: 'v1',
 			timestamp: new Date().toISOString(),
-		})
+		}),
 	);
 });
 

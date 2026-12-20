@@ -1,8 +1,8 @@
 {
 	"folders": [
 		{
-			"path": "."
-		}
+			"path": ".",
+		},
 	],
 	"settings": {
 		"workbench.colorCustomizations": {
@@ -32,8 +32,19 @@
 			"commandCenter.foreground": "#15202b",
 			"statusBar.debuggingBackground": "#e4d257",
 			"statusBar.debuggingForeground": "#15202b",
-			"statusBar.inactiveBackground": "#e4d257"
+			"statusBar.inactiveBackground": "#e4d257",
 		},
-		"peacock.color": "#e4d257"
-	}
+		"peacock.color": "#e4d257",
+		"editor.formatOnSave": true,
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"editor.insertSpaces": false,
+		"editor.tabSize": 2,
+
+		"files.eol": "\n",
+
+		"[yaml]": {
+			"editor.insertSpaces": true,
+			"editor.tabSize": 2,
+		},
+	},
 }

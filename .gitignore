@@ -169,4 +169,8 @@ dist
 # wrangler project
 
 .dev.vars
+.dev.vars.*
 .wrangler/
+
+# pnpm
+.pnpm-store/

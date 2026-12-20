@@ -12,16 +12,18 @@
 		"url": "https://github.com/Droptop-Four/Droptop-Api.git"
 	},
 	"bugs": {
-		"url": "https://github.com//Droptop-Four/Droptop-Api/issues"
+		"url": "https://github.com/Droptop-Four/Droptop-Api/issues"
 	},
 	"license": "GPL-3.0",
 	"private": true,
 	"type": "module",
-	"main": "index.js",
+	"main": "src/index.js",
 	"scripts": {
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev",
-		"start": "wrangler dev"
+		"start": "wrangler dev",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
 	},
 	"dependencies": {
 		"@tsndr/cloudflare-worker-router": "^3.3.3",
@@ -29,10 +31,7 @@
 		"toucan-js": "^4.0.0"
 	},
 	"devDependencies": {
+		"prettier": "^3.10.3",
 		"wrangler": "^4.176.0"
-	},
-	"allowScripts": {
-		"esbuild@0.28.1": true,
-		"workerd@1.20260910.1": true
 	}
 }

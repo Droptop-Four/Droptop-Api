@@ -12,7 +12,7 @@ const createErrorResponse = (type, status, message) => {
 		JSON.stringify({
 			error: { type, status, message },
 		}),
-		{ status }
+		{ status },
 	);
 };
 
@@ -37,4 +37,4 @@ const validateNumericId = (id) => {
 	return null;
 };
 
-export { checkAuthentication, createErrorResponse,  createGitHubHeaders, handleError, validateNumericId };
+export { checkAuthentication, createErrorResponse, createGitHubHeaders, handleError, validateNumericId };
