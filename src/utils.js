@@ -7,6 +7,17 @@ const checkAuthentication = (req, env) => {
 	return null;
 };
 
+const checkDownloadLimit = async (req, env, uuid) => {
+	const ip = req.headers.get('cf-connecting-ip') ?? '';
+	const client = ip.includes(':') ? ip.split('::')[0].split(':').slice(0, 4).join(':') : ip;
+
+	const { success } = await env.DOWNLOADS_RATE_LIMITER.limit({ key: `${client}|${uuid}` });
+	if (!success) {
+		return createErrorResponse('Too Many Requests', 429, 'This download was already counted, try again in a minute.');
+	}
+	return null;
+};
+
 const createErrorResponse = (type, status, message) => {
 	return Response.json({ error: { type, status, message } }, { status });
 };
@@ -58,6 +69,7 @@ const getBetaEntry = ({ base, legacy, beta }) => {
 
 export {
 	checkAuthentication,
+	checkDownloadLimit,
 	createErrorResponse,
 	createGitHubHeaders,
 	decodeJsonContent,
