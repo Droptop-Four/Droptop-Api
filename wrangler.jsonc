@@ -22,6 +22,7 @@
 				"name": "MONGODB_DURABLE_OBJECT",
 			},
 		],
+		"code_update_strategy": { "mode": "immediate" },
 	},
 	"observability": {
 		"enabled": true,
