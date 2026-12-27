@@ -1,8 +1,18 @@
-const enpoints = [
+const endpoints = [
 	{
 		method: 'GET',
 		path: '/v1',
-		description: 'Returns the list of enpoints (this list)',
+		description: 'Returns the list of endpoints (this list)',
+	},
+	{
+		method: 'GET',
+		path: '/v1/announcements',
+		description: 'Returns the Droptop Four announcements',
+	},
+	{
+		method: 'GET',
+		path: '/v1/announcements/[platform]',
+		description: 'Returns the Droptop Four announcement for the [platform] platform (app, website)',
 	},
 	{
 		method: 'GET',
@@ -147,8 +157,8 @@ const enpoints = [
 	{
 		method: 'GET',
 		path: '/v1/version',
-		description: 'Returns the version of the API',
+		description: 'Returns the latest Droptop Four version',
 	},
 ];
 
-export default enpoints;
+export default endpoints;

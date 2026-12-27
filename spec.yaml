@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   description: 'This is the Droptop Four official API made with Cloudflare Workers.'
-  version: 1.3.3
+  version: 1.3.4
   title: Droptop API
   termsOfService: https://droptopfour.com/terms/
   contact:
@@ -40,8 +40,8 @@ paths:
     get:
       tags:
         - Misc
-      summary: 'Returns the list of enpoints'
-      description: 'Returns the list of enpoints'
+      summary: 'Returns the list of endpoints'
+      description: 'Returns the list of endpoints'
       security: []
       operationId: root
       responses:
@@ -149,6 +149,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PlatformAnnouncement'
+        '400':
+          description: 'Invalid platform'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '500':
           description: 'Error'
           content:
@@ -1473,7 +1479,7 @@ components:
 
     Endpoints:
       type: array
-      description: 'The list of enpoints'
+      description: 'The list of endpoints'
       items:
         type: object
         properties:

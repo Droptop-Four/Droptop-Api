@@ -55,7 +55,7 @@ router.get('/', () => {
 
 // /v1
 router.get(`${apiVersion}`, () => {
-	return new Response(JSON.stringify(endpoints));
+	return Response.json(endpoints);
 });
 
 // /v1/announcements
@@ -64,7 +64,7 @@ router.get(`${apiVersion}/announcements`, async ({ env }) => {
 		const response = await fetch(`https://github.com/Droptop-Four/${env.GLOBALDATA_REPO}/raw/main/data/announcements.json`);
 		const announcements = await response.json();
 
-		return new Response(JSON.stringify(announcements));
+		return Response.json(announcements);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -105,7 +105,7 @@ router.post(
 			const message = await response.json();
 
 			if (response.status === 200) {
-				return new Response(JSON.stringify(new_announcement));
+				return Response.json(new_announcement);
 			} else {
 				return createErrorResponse(response.statusText, response.status, message);
 			}
@@ -164,7 +164,7 @@ router.delete(
 			const message = await response.json();
 
 			if (response.status === 200) {
-				return new Response(JSON.stringify(empty_obj));
+				return Response.json(empty_obj);
 			} else {
 				return createErrorResponse(response.statusText, response.status, message);
 			}
@@ -178,17 +178,15 @@ router.delete(
 router.get(`${apiVersion}/announcements/:platform`, async ({ env, req }) => {
 	const platform = decodeURIComponent(req.params.platform);
 
+	if (platform !== 'app' && platform !== 'website') {
+		return createErrorResponse('Bad Request', 400, 'You need to specify a correct platform [app, website].');
+	}
+
 	try {
 		const response = await fetch(`https://github.com/Droptop-Four/${env.GLOBALDATA_REPO}/raw/main/data/announcements.json`);
 		const announcements = await response.json();
 
-		if (platform === 'app') {
-			return new Response(JSON.stringify(announcements.app));
-		} else if (platform === 'website') {
-			return new Response(JSON.stringify(announcements.website));
-		}
-
-		return new Response(JSON.stringify(announcements));
+		return Response.json(announcements[platform]);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -249,7 +247,7 @@ router.post(
 			const message = await response.json();
 
 			if (response.status === 200) {
-				return new Response(JSON.stringify(new_announcement));
+				return Response.json(new_announcement);
 			} else {
 				return createErrorResponse(response.statusText, response.status, message);
 			}
@@ -319,7 +317,7 @@ router.delete(
 			const message = await response.json();
 
 			if (response.status === 200) {
-				return new Response(JSON.stringify(new_announcement));
+				return Response.json(new_announcement);
 			} else {
 				return createErrorResponse(response.statusText, response.status, message);
 			}
@@ -335,7 +333,7 @@ router.get(`${apiVersion}/changelog/`, async () => {
 		const response = await fetch('https://github.com/Droptop-Four/GlobalData/raw/main/data/changelog.json');
 		const changelogData = await response.json();
 
-		return new Response(JSON.stringify(changelogData.changelog));
+		return Response.json(changelogData.changelog);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -350,7 +348,7 @@ router.get(`${apiVersion}/changelog/:version`, async ({ req }) => {
 		const changelogData = await response.json();
 
 		if (!version) {
-			return new Response(JSON.stringify(changelogData.changelog));
+			return Response.json(changelogData.changelog);
 		}
 
 		const changenote = changelogData.changelog.find((entry) => entry.version === version);
@@ -359,7 +357,7 @@ router.get(`${apiVersion}/changelog/:version`, async ({ req }) => {
 			return createErrorResponse('Not found', 404, `The changenote with the '${version}' version does not exist.`);
 		}
 
-		return new Response(JSON.stringify(changenote));
+		return Response.json(changenote);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -400,7 +398,7 @@ router.get(`${apiVersion}/community-apps/`, async ({ env }) => {
 	try {
 		const communityAppsData = await getProxy(env).findAll(env.CREATIONS_DB, env.APPS_COLLECTION);
 
-		return new Response(JSON.stringify(communityAppsData));
+		return Response.json(communityAppsData);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -420,7 +418,7 @@ router.get(`${apiVersion}/community-apps/:id`, async ({ env, req }) => {
 			return createErrorResponse('Not found', 404, `The app with the '${id}' id does not exist.`);
 		}
 
-		return new Response(JSON.stringify(app));
+		return Response.json(app);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -465,7 +463,7 @@ router.get(`${apiVersion}/community-apps/id/:id`, async ({ env, req }) => {
 			return createErrorResponse('Not found', 404, `The app with the '${id}' id does not exist.`);
 		}
 
-		return new Response(JSON.stringify(app));
+		return Response.json(app);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -507,7 +505,7 @@ router.get(`${apiVersion}/community-apps/name/:name`, async ({ env, req }) => {
 			return createErrorResponse('Not found', 404, `The app with the '${name}' name does not exist.`);
 		}
 
-		return new Response(JSON.stringify(app));
+		return Response.json(app);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -546,7 +544,7 @@ router.get(`${apiVersion}/community-apps/uuid/:uuid`, async ({ env, req }) => {
 			return createErrorResponse('Not found', 404, `The app with the '${uuid}' uuid does not exist.`);
 		}
 
-		return new Response(JSON.stringify(app));
+		return Response.json(app);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -587,7 +585,7 @@ router.get(`${apiVersion}/community-creations`, async ({ env }) => {
 			themes: communityThemesData,
 		};
 
-		return new Response(JSON.stringify(creations));
+		return Response.json(creations);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -628,7 +626,7 @@ router.get(`${apiVersion}/community-themes/`, async ({ env }) => {
 	try {
 		const communityThemesData = await getProxy(env).findAll(env.CREATIONS_DB, env.THEMES_COLLECTION);
 
-		return new Response(JSON.stringify(communityThemesData));
+		return Response.json(communityThemesData);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -648,7 +646,7 @@ router.get(`${apiVersion}/community-themes/:id`, async ({ env, req }) => {
 			return createErrorResponse('Not found', 404, `The theme with the '${id}' id does not exist.`);
 		}
 
-		return new Response(JSON.stringify(theme));
+		return Response.json(theme);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -693,7 +691,7 @@ router.get(`${apiVersion}/community-themes/id/:id`, async ({ env, req }) => {
 			return createErrorResponse('Not found', 404, `The theme with the '${id}' id does not exist.`);
 		}
 
-		return new Response(JSON.stringify(theme));
+		return Response.json(theme);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -735,7 +733,7 @@ router.get(`${apiVersion}/community-themes/name/:name`, async ({ env, req }) => 
 			return createErrorResponse('Not found', 404, `The theme with the '${name}' name does not exist.`);
 		}
 
-		return new Response(JSON.stringify(theme));
+		return Response.json(theme);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -774,7 +772,7 @@ router.get(`${apiVersion}/community-themes/uuid/:uuid`, async ({ env, req }) => 
 			return createErrorResponse('Not found', 404, `The theme with the '${uuid}' uuid does not exist.`);
 		}
 
-		return new Response(JSON.stringify(theme));
+		return Response.json(theme);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -813,7 +811,7 @@ router.get(`${apiVersion}/downloads`, async ({ env }) => {
 
 		const { basic_downloads, update_downloads, supporter_downloads } = downloadsDocument;
 
-		return new Response(JSON.stringify({ basic_downloads, update_downloads, supporter_downloads }));
+		return Response.json({ basic_downloads, update_downloads, supporter_downloads });
 	} catch (error) {
 		return handleError(error);
 	}
@@ -836,16 +834,7 @@ router.get(`${apiVersion}/downloads/community-apps/:uuid`, async ({ env, req }) 
 		const app = await getProxy(env).findOne(env.CREATIONS_DB, env.APPS_COLLECTION, { uuid: uuid });
 
 		if (!app) {
-			return new Response(
-				JSON.stringify({
-					error: {
-						type: 'Not found',
-						status: 404,
-						message: `The app with the '${uuid}' uuid does not exist.`,
-					},
-				}),
-				{ status: 404 },
-			);
+			return createErrorResponse('Not found', 404, `The app with the '${uuid}' uuid does not exist.`);
 		}
 
 		const app_data = {
@@ -853,7 +842,7 @@ router.get(`${apiVersion}/downloads/community-apps/:uuid`, async ({ env, req }) 
 			downloads: app.downloads,
 		};
 
-		return new Response(JSON.stringify(app_data));
+		return Response.json(app_data);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -869,7 +858,7 @@ router.post(`${apiVersion}/downloads/community-apps/:uuid`, async ({ env, req })
 			return createErrorResponse('Not found', 404, `The app with the '${uuid}' uuid does not exist.`);
 		}
 
-		return new Response(JSON.stringify(app));
+		return Response.json(app);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -900,7 +889,7 @@ router.get(`${apiVersion}/downloads/community-themes/:uuid`, async ({ env, req }
 			downloads: theme.downloads,
 		};
 
-		return new Response(JSON.stringify(theme_data));
+		return Response.json(theme_data);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -917,7 +906,7 @@ router.post(`${apiVersion}/downloads/community-themes/:uuid`, async ({ env, req 
 		} else {
 			const updatedTheme = await getProxy(env).updateDownloads(env.CREATIONS_DB, env.THEMES_COLLECTION, uuid);
 
-			return new Response(JSON.stringify(updatedTheme));
+			return Response.json(updatedTheme);
 		}
 	} catch (error) {
 		return handleError(error);
@@ -947,7 +936,7 @@ router.get(`${apiVersion}/droptop`, async ({ env, req }) => {
 			...(req.query.beta === '1' ? getBetaEntry(versionData) : {}),
 		};
 
-		return new Response(JSON.stringify(response));
+		return Response.json(response);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -955,12 +944,10 @@ router.get(`${apiVersion}/droptop`, async ({ env, req }) => {
 
 // /v1/ping
 router.get(`${apiVersion}/ping`, () => {
-	return new Response(
-		JSON.stringify({
-			version: 'v1',
-			timestamp: new Date().toISOString(),
-		}),
-	);
+	return Response.json({
+		version: 'v1',
+		timestamp: new Date().toISOString(),
+	});
 });
 
 // /v1/version
@@ -972,7 +959,7 @@ router.get(`${apiVersion}/version`, async ({ env }) => {
 			return createErrorResponse('Not found', 404, 'Version data not found.');
 		}
 
-		return new Response(JSON.stringify(versionData.base));
+		return Response.json(versionData.base);
 	} catch (error) {
 		return handleError(error);
 	}
