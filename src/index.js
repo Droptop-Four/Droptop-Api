@@ -2,7 +2,15 @@ import { Router } from '@tsndr/cloudflare-worker-router';
 import { Toucan } from 'toucan-js';
 
 import endpoints from './endpoints';
-import { checkAuthentication, createErrorResponse, createGitHubHeaders, handleError, validateNumericId } from './utils';
+import {
+	checkAuthentication,
+	createErrorResponse,
+	createGitHubHeaders,
+	getBetaEntry,
+	getLegacyEntry,
+	handleError,
+	validateNumericId,
+} from './utils';
 
 export { MongoDBDurableConnector } from './MongoDBDurableConnector';
 
@@ -905,6 +913,8 @@ router.get(`${apiVersion}/droptop`, async ({ env, req }) => {
 		const appVersions = {};
 		let appIndex = 1;
 		for (let param in req.query) {
+			if (param === 'beta') continue;
+
 			const app = appsData.find((app) => app.name.toLowerCase() == req.query[param].toLowerCase());
 			if (app) {
 				appVersions[`CustomApp${appIndex}`] = app.version;
@@ -918,6 +928,8 @@ router.get(`${apiVersion}/droptop`, async ({ env, req }) => {
 			version: versionData.base.version,
 			miniversion: versionData.base.miniversion,
 			...appVersions,
+			...getLegacyEntry(versionData),
+			...(req.query.beta === '1' ? getBetaEntry(versionData) : {}),
 		};
 
 		return new Response(JSON.stringify(response));

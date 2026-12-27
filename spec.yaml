@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   description: 'This is the Droptop Four official API made with Cloudflare Workers.'
-  version: 1.0.2
+  version: 1.3.0
   title: Droptop API
   termsOfService: https://droptopfour.com/terms/
   contact:
@@ -1089,6 +1089,15 @@ paths:
       description: 'Returns data that Droptop needs'
       security: []
       operationId: droptop
+      parameters:
+        - name: beta
+          in: query
+          description: 'Set to 1 to also get the newest beta'
+          required: false
+          schema:
+            type: string
+            enum:
+              - '1'
       responses:
         '200':
           description: 'Successful operation'
@@ -1407,6 +1416,43 @@ components:
           $ref: '#/components/schemas/AppVersion'
         CustomApp10:
           $ref: '#/components/schemas/AppVersion'
+        legacy:
+          $ref: '#/components/schemas/DroptopLegacy'
+        beta:
+          $ref: '#/components/schemas/DroptopBeta'
+      required:
+        - version
+        - miniversion
+
+    DroptopBeta:
+      type: object
+      description: 'Newest Droptop beta. Only returned with `beta=1`, while it is newer than the stable release it sits on'
+      properties:
+        version:
+          type: string
+          description: 'Main version of the beta'
+        miniversion:
+          type: string
+          description: 'Number of the beta'
+        tag:
+          type: string
+          description: 'Tag of the GitHub release'
+          example: 'v4.450.01'
+      required:
+        - version
+        - miniversion
+        - tag
+
+    DroptopLegacy:
+      type: object
+      description: 'Newest version of the Rainmeter 4.5 line (4.450). Missing when it is not registered'
+      properties:
+        version:
+          type: string
+          description: 'Main Droptop version'
+        miniversion:
+          type: string
+          description: 'Secondary Droptop version'
       required:
         - version
         - miniversion
