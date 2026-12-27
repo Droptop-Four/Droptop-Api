@@ -24,6 +24,13 @@
 		],
 		"code_update_strategy": { "mode": "immediate" },
 	},
+	"ratelimits": [
+		{
+			"name": "DOWNLOADS_RATE_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 1, "period": 60 },
+		},
+	],
 	"observability": {
 		"enabled": true,
 	},

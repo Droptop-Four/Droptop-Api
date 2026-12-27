@@ -4,6 +4,7 @@ import { Toucan } from 'toucan-js';
 import endpoints from './endpoints';
 import {
 	checkAuthentication,
+	checkDownloadLimit,
 	createErrorResponse,
 	createGitHubHeaders,
 	decodeJsonContent,
@@ -852,6 +853,9 @@ router.post(`${apiVersion}/downloads/community-apps/:uuid`, async ({ env, req })
 	const uuid = req.params.uuid;
 
 	try {
+		const limitError = await checkDownloadLimit(req, env, uuid);
+		if (limitError) return limitError;
+
 		const app = await getProxy(env).updateDownloads(env.CREATIONS_DB, env.APPS_COLLECTION, uuid);
 
 		if (!app) {
@@ -899,6 +903,9 @@ router.post(`${apiVersion}/downloads/community-themes/:uuid`, async ({ env, req 
 	const uuid = req.params.uuid;
 
 	try {
+		const limitError = await checkDownloadLimit(req, env, uuid);
+		if (limitError) return limitError;
+
 		const theme = await getProxy(env).findOne(env.CREATIONS_DB, env.THEMES_COLLECTION, { uuid: uuid });
 
 		if (!theme) {
