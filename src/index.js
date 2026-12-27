@@ -26,6 +26,25 @@ function getProxy(env) {
 	return proxy;
 }
 
+async function getUpdateData(env, withApps) {
+	const proxy = getProxy(env);
+	const read = (versionMethod, appsMethod) =>
+		Promise.all([
+			proxy[versionMethod](env.DROPTOP_DB, env.VERSION_COLLECTION),
+			withApps ? proxy[appsMethod](env.CREATIONS_DB, env.APPS_COLLECTION) : [],
+		]);
+
+	try {
+		return await read('getCachedVersion', 'getCachedAppVersions');
+	} catch (error) {
+		// After a deploy the Durable Object can still be running the previous code
+		if (!error.message.includes('does not implement the method')) throw error;
+		console.warn(`Durable Object without the cache: ${error.message}`);
+
+		return await read('findOne', 'findAll');
+	}
+}
+
 // Enabling built-in CORS support
 router.cors();
 
@@ -912,11 +931,7 @@ router.get(`${apiVersion}/droptop`, async ({ env, req }) => {
 			.filter(([param]) => param !== 'beta')
 			.map(([, name]) => name.toLowerCase());
 
-		const proxy = getProxy(env);
-		const [versionData, appsData] = await Promise.all([
-			proxy.getCachedVersion(env.DROPTOP_DB, env.VERSION_COLLECTION),
-			appNames.length ? proxy.getCachedAppVersions(env.CREATIONS_DB, env.APPS_COLLECTION) : [],
-		]);
+		const [versionData, appsData] = await getUpdateData(env, appNames.length > 0);
 
 		const appVersions = {};
 		appNames.forEach((name, index) => {
