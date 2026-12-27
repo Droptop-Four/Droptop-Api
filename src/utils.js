@@ -8,12 +8,7 @@ const checkAuthentication = (req, env) => {
 };
 
 const createErrorResponse = (type, status, message) => {
-	return new Response(
-		JSON.stringify({
-			error: { type, status, message },
-		}),
-		{ status },
-	);
+	return Response.json({ error: { type, status, message } }, { status });
 };
 
 const createGitHubHeaders = (githubApiKey) => ({
