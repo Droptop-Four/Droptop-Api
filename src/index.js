@@ -908,23 +908,21 @@ router.post(`${apiVersion}/downloads/community-themes/:uuid`, async ({ env, req 
 // /v1/droptop
 router.get(`${apiVersion}/droptop`, async ({ env, req }) => {
 	try {
-		const versionData = await getProxy(env).findOne(env.DROPTOP_DB, env.VERSION_COLLECTION);
+		const appNames = Object.entries(req.query)
+			.filter(([param]) => param !== 'beta')
+			.map(([, name]) => name.toLowerCase());
 
-		const appsData = await getProxy(env).findAll(env.CREATIONS_DB, env.APPS_COLLECTION);
+		const proxy = getProxy(env);
+		const [versionData, appsData] = await Promise.all([
+			proxy.getCachedVersion(env.DROPTOP_DB, env.VERSION_COLLECTION),
+			appNames.length ? proxy.getCachedAppVersions(env.CREATIONS_DB, env.APPS_COLLECTION) : [],
+		]);
 
 		const appVersions = {};
-		let appIndex = 1;
-		for (let param in req.query) {
-			if (param === 'beta') continue;
-
-			const app = appsData.find((app) => app.name.toLowerCase() == req.query[param].toLowerCase());
-			if (app) {
-				appVersions[`CustomApp${appIndex}`] = app.version;
-			} else {
-				appVersions[`CustomApp${appIndex}`] = '0';
-			}
-			appIndex++;
-		}
+		appNames.forEach((name, index) => {
+			const app = appsData.find((app) => app.name.toLowerCase() === name);
+			appVersions[`CustomApp${index + 1}`] = app ? app.version : '0';
+		});
 
 		const response = {
 			version: versionData.base.version,
