@@ -6,20 +6,29 @@ export class MongoDBDurableConnector extends DurableObject {
 		super(state, env);
 		this.env = env;
 		this.client = null;
-		this.isConnected = false;
+		this.connection = null;
 	}
 
-	async ensureConnection() {
-		if (!this.isConnected) {
-			try {
-				this.client = new MongoClient(this.env.MONGO_URI);
+	ensureConnection() {
+		this.connection ??= this.connect().catch((error) => {
+			this.connection = null;
+			throw error;
+		});
 
-				await this.client.connect();
-				this.isConnected = true;
-			} catch (error) {
-				throw error;
-			}
+		return this.connection;
+	}
+
+	async connect() {
+		const client = new MongoClient(this.env.MONGO_URI);
+
+		try {
+			await client.connect();
+		} catch (error) {
+			await client.close().catch(() => {});
+			throw error;
 		}
+
+		this.client = client;
 	}
 
 	async findOne(dbName, collectionName, { id, uuid, name, query } = {}) {
@@ -54,13 +63,10 @@ export class MongoDBDurableConnector extends DurableObject {
 
 		const collection = this.client.db(dbName).collection(collectionName);
 
-		const item = await collection.findOne({ uuid: uuid }, { projection: { _id: 0 } });
-		if (item) {
-			const downloads = item.downloads + 1;
-			await collection.updateOne({ uuid: uuid }, { $set: { downloads } });
-			item.downloads = downloads;
-			return item;
-		}
-		return null;
+		return await collection.findOneAndUpdate(
+			{ uuid: uuid },
+			{ $inc: { downloads: 1 } },
+			{ projection: { _id: 0 }, returnDocument: 'after' },
+		);
 	}
 }

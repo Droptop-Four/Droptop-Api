@@ -6,6 +6,8 @@ import {
 	checkAuthentication,
 	createErrorResponse,
 	createGitHubHeaders,
+	decodeJsonContent,
+	encodeJsonContent,
 	getBetaEntry,
 	getLegacyEntry,
 	handleError,
@@ -71,7 +73,7 @@ router.post(
 
 			let body = {
 				message: 'New announcement',
-				content: btoa(JSON.stringify(new_announcement, null, 4)),
+				content: encodeJsonContent(new_announcement),
 				sha: github_content.sha,
 			};
 
@@ -129,7 +131,7 @@ router.delete(
 
 			let body = {
 				message: 'Deleted announcements',
-				content: btoa(JSON.stringify(empty_obj, null, 4)),
+				content: encodeJsonContent(empty_obj),
 				sha: github_content.sha,
 			};
 
@@ -198,7 +200,7 @@ router.post(
 				headers: headers,
 			});
 			github_content = await github_content.json();
-			let complete_announcement = JSON.parse(atob(github_content.content));
+			let complete_announcement = decodeJsonContent(github_content.content);
 
 			let new_announcement;
 			if (platform === 'app') {
@@ -215,7 +217,7 @@ router.post(
 
 			let body = {
 				message: `New ${platform} announcement`,
-				content: btoa(JSON.stringify(new_announcement, null, 4)),
+				content: encodeJsonContent(new_announcement),
 				sha: github_content.sha,
 			};
 
@@ -261,7 +263,7 @@ router.delete(
 				headers: headers,
 			});
 			github_content = await github_content.json();
-			let complete_announcement = JSON.parse(atob(github_content.content));
+			let complete_announcement = decodeJsonContent(github_content.content);
 
 			let empty_obj = {
 				date: null,
@@ -285,7 +287,7 @@ router.delete(
 
 			let body = {
 				message: `Deleted ${platform} announcement`,
-				content: btoa(JSON.stringify(new_announcement, null, 4)),
+				content: encodeJsonContent(new_announcement),
 				sha: github_content.sha,
 			};
 
@@ -981,7 +983,10 @@ export default {
 			sentry.captureException(error);
 			console.error(error);
 
-			return createErrorResponse('Something went wrong', 500, 'Team has been notified.');
+			const response = createErrorResponse('Something went wrong', 500, 'Team has been notified.');
+			router.setCorsHeaders(response.headers);
+
+			return response;
 		}
 	},
 };
