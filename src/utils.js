@@ -37,4 +37,24 @@ const validateNumericId = (id) => {
 	return null;
 };
 
-export { checkAuthentication, createErrorResponse, createGitHubHeaders, handleError, validateNumericId };
+// '4.XXY' first, then the 'NN' mini version
+const isNewerVersion = (a, b) => {
+	const versionDiff = Number(a.version) - Number(b.version);
+	return versionDiff !== 0 ? versionDiff > 0 : Number(a.miniversion) > Number(b.miniversion);
+};
+
+const getLegacyEntry = ({ legacy }) => {
+	if (!legacy?.version) return {};
+
+	return { legacy: { version: legacy.version, miniversion: legacy.miniversion } };
+};
+
+const getBetaEntry = ({ base, legacy, beta }) => {
+	const stable = legacy?.version ? legacy : base;
+	if (!beta?.version || !isNewerVersion(beta, stable)) return {};
+
+	const { version, miniversion } = beta;
+	return { beta: { version, miniversion, tag: `v${version}.${miniversion}` } };
+};
+
+export { checkAuthentication, createErrorResponse, createGitHubHeaders, getBetaEntry, getLegacyEntry, handleError, validateNumericId };
