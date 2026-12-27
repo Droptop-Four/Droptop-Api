@@ -23,11 +23,15 @@ const createGitHubHeaders = (githubApiKey) => ({
 	'User-Agent': 'droptop-api',
 });
 
+const encodeJsonContent = (data) => Buffer.from(JSON.stringify(data, null, 4), 'utf8').toString('base64');
+
+const decodeJsonContent = (content) => JSON.parse(Buffer.from(content, 'base64').toString('utf8'));
+
 const handleError = (error) => {
 	if (error instanceof Response) {
 		return error;
 	}
-	return createErrorResponse('Something went wrong', 500, error.message);
+	throw error;
 };
 
 const validateNumericId = (id) => {
@@ -57,4 +61,14 @@ const getBetaEntry = ({ base, legacy, beta }) => {
 	return { beta: { version, miniversion, tag: `v${version}.${miniversion}` } };
 };
 
-export { checkAuthentication, createErrorResponse, createGitHubHeaders, getBetaEntry, getLegacyEntry, handleError, validateNumericId };
+export {
+	checkAuthentication,
+	createErrorResponse,
+	createGitHubHeaders,
+	decodeJsonContent,
+	encodeJsonContent,
+	getBetaEntry,
+	getLegacyEntry,
+	handleError,
+	validateNumericId,
+};

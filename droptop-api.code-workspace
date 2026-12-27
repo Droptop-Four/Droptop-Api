@@ -32,7 +32,7 @@
 			"commandCenter.foreground": "#15202b",
 			"statusBar.debuggingBackground": "#e4d257",
 			"statusBar.debuggingForeground": "#15202b",
-			"statusBar.inactiveBackground": "#e4d257",
+			"statusBar.inactiveBackground": "#e4d257"
 		},
 		"peacock.color": "#e4d257",
 		"editor.formatOnSave": true,
